@@ -1,5 +1,6 @@
 /* ============================================
    System UI - Modern Reader Theme
+   Refined for edge cases and polish
    ============================================ */
 
 /* CSS Variables - Light Mode */
@@ -74,6 +75,7 @@ body {
 	margin: 0 auto;
 	font-family: var(--font-sans);
 	word-wrap: break-word;
+	overflow-wrap: break-word;
 	max-width: 40em;
 	background: var(--bg-primary);
 	color: var(--text-primary);
@@ -81,6 +83,12 @@ body {
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
 	text-rendering: optimizeLegibility;
+}
+
+/* Prevent orphaned widows in text */
+p {
+	orphans: 3;
+	widows: 3;
 }
 
 /* ============================================
@@ -98,6 +106,8 @@ body {
 	color: var(--text-tertiary);
 	font-weight: 500;
 	margin-bottom: var(--spacing-sm);
+	overflow-wrap: break-word;
+	word-break: break-word;
 }
 
 .byline,
@@ -117,6 +127,8 @@ body {
 	line-height: 1.3;
 	margin: var(--spacing-md) 0 var(--spacing-sm);
 	letter-spacing: -0.02em;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .articleDateline,
@@ -144,6 +156,12 @@ body {
 	margin: var(--spacing-md) 0;
 }
 
+/* Prevent orphans in paragraphs */
+.articleBody p {
+	orphans: 3;
+	widows: 3;
+}
+
 .articleBody ul,
 .articleBody ol {
 	margin: var(--spacing-sm) 0;
@@ -155,9 +173,22 @@ body {
 	line-height: 1.6;
 }
 
+/* Handle long content in list items */
+.articleBody li a {
+	display: inline;
+}
+
 /* ============================================
    Typography
    ============================================ */
+
+.articleBody h1,
+.articleBody h2,
+.articleBody h3,
+.articleBody h4 {
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+}
 
 .articleBody h1 {
 	font-size: 1.75rem;
@@ -203,17 +234,25 @@ body {
 	color: var(--link-color);
 }
 
-/* Links */
+/* Links - Handle long URLs gracefully */
 .articleBody a {
 	color: var(--link-color);
 	text-decoration: none;
 	border-bottom: 1px solid transparent;
 	transition: border-color 0.15s ease;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	word-break: break-word;
 }
 
 .articleBody a:hover {
 	color: var(--link-hover);
 	border-bottom-color: var(--link-hover);
+}
+
+/* Prevent links from breaking awkwardly at line start */
+.articleBody a {
+	display: inline;
 }
 
 /* ============================================
@@ -229,6 +268,8 @@ code {
 	border: 1px solid var(--code-border);
 	border-radius: var(--radius-sm);
 	color: var(--code-text);
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 /* Code block */
@@ -245,6 +286,8 @@ pre {
 	overflow-y: hidden;
 	word-wrap: normal;
 	word-break: normal;
+	overflow-wrap: normal;
+	white-space: pre;
 	-webkit-overflow-scrolling: touch;
 }
 
@@ -255,6 +298,31 @@ pre code {
 	padding: 0;
 	border-radius: 0;
 	font-size: inherit;
+	white-space: inherit;
+}
+
+/* Handle very long code lines */
+pre {
+	scrollbar-width: thin;
+	scrollbar-color: var(--border-color) var(--code-bg);
+}
+
+pre::-webkit-scrollbar {
+	height: 8px;
+}
+
+pre::-webkit-scrollbar-track {
+	background: var(--code-bg);
+	border-radius: var(--radius-sm);
+}
+
+pre::-webkit-scrollbar-thumb {
+	background: var(--border-color);
+	border-radius: var(--radius-sm);
+}
+
+pre::-webkit-scrollbar-thumb:hover {
+	background: var(--border-color);
 }
 
 /* ============================================
@@ -289,6 +357,13 @@ blockquote blockquote {
 	margin-bottom: var(--spacing-sm);
 }
 
+/* Handle long links in blockquotes */
+blockquote a {
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	word-break: break-word;
+}
+
 /* ============================================
    Tables
    ============================================ */
@@ -296,6 +371,23 @@ blockquote blockquote {
 .nnw-overflow {
 	overflow-x: auto;
 	margin: var(--spacing-md) 0;
+	-webkit-overflow-scrolling: touch;
+	scrollbar-width: thin;
+	scrollbar-color: var(--border-color) var(--bg-secondary);
+}
+
+.nnw-overflow::-webkit-scrollbar {
+	height: 8px;
+}
+
+.nnw-overflow::-webkit-scrollbar-track {
+	background: var(--bg-secondary);
+	border-radius: var(--radius-sm);
+}
+
+.nnw-overflow::-webkit-scrollbar-thumb {
+	background: var(--border-color);
+	border-radius: var(--radius-sm);
 }
 
 .nnw-overflow table {
@@ -314,11 +406,15 @@ blockquote blockquote {
 	text-align: left;
 	font-weight: 600;
 	color: var(--text-primary);
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .nnw-overflow table td {
 	padding: var(--spacing-sm) var(--spacing-md);
 	border-bottom: 1px solid var(--border-subtle);
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .nnw-overflow table tr:last-child td {
@@ -331,11 +427,17 @@ blockquote blockquote {
 
 .nnw-overflow table code {
 	background: var(--bg-primary);
+	word-break: break-all;
 }
 
 .nnw-overflow table[border="0"] td,
 .nnw-overflow table[border="0"] th {
 	border: none;
+}
+
+/* Handle very wide tables */
+.nnw-overflow table {
+	min-width: max-content;
 }
 
 /* ============================================
@@ -363,6 +465,8 @@ figcaption {
 	text-align: center;
 	margin-top: var(--spacing-sm);
 	margin-bottom: var(--spacing-lg);
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 figcaption:empty {
@@ -386,6 +490,8 @@ iframe.nnw-constrained {
 	position: relative;
 	padding-top: 56.25%;
 	margin: var(--spacing-md) 0;
+	border-radius: var(--radius-md);
+	overflow: hidden;
 }
 
 .iframeWrap iframe {
@@ -394,6 +500,7 @@ iframe.nnw-constrained {
 	left: 0;
 	width: 100% !important;
 	height: 100% !important;
+	border: none;
 }
 
 /* ============================================
@@ -419,6 +526,21 @@ sub {
 	line-height: 0;
 }
 
+/* Strong and Em */
+strong, b {
+	font-weight: 600;
+}
+
+em, i {
+	font-style: italic;
+}
+
+/* Small text */
+small {
+	font-size: 0.875em;
+	color: var(--text-secondary);
+}
+
 /* ============================================
    Footnotes (Newsfoot)
    ============================================ */
@@ -442,6 +564,7 @@ sub {
 	border-radius: var(--radius-md);
 	box-shadow: var(--shadow-md);
 	z-index: 9999;
+	word-wrap: break-word;
 }
 
 .newsfoot-footnote-popover-arrow {
@@ -464,6 +587,8 @@ sub {
 	padding: var(--spacing-md);
 	position: relative;
 	z-index: 1;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .newsfoot-footnote-popover-inner :first-child {
@@ -472,6 +597,11 @@ sub {
 
 .newsfoot-footnote-popover-inner :last-child {
 	margin-bottom: 0;
+}
+
+/* Handle long URLs in footnotes */
+.newsfoot-footnote-popover-inner a {
+	word-break: break-all;
 }
 
 /* Hide footnote back links */
@@ -518,6 +648,8 @@ a.footnote {
 	line-height: 1.2;
 	display: inline-block;
 	vertical-align: middle;
+	word-wrap: break-word;
+	overflow-wrap: break-word;
 }
 
 .twitterScreenName,
@@ -559,6 +691,11 @@ a.footnote {
 .wp-smiley {
 	height: 1em;
 	max-height: 1em;
+}
+
+/* Handle pre-formatted text */
+pre, code, kbd, samp {
+	font-family: var(--font-mono);
 }
 
 /* ============================================
@@ -610,18 +747,36 @@ img[src*="share-buttons"] {
 		color-scheme: light dark;
 	}
 
+	/* Better touch targets on iOS */
+	a {
+	min-height: 44px;
+	min-width: 44px;
+	display: inline-block;
+	}
+
+	.articleBody a {
+	min-height: auto;
+	display: inline;
+	}
+
 	.activityIndicatorWrap {
-		position: relative;
+	position: relative;
 	}
 
 	.activityIndicator {
-		z-index: 1;
-		width: 48px;
-		height: 48px;
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
+	z-index: 1;
+	width: 48px;
+	height: 48px;
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	}
+
+	/* Better scrolling on iOS */
+	.nnw-overflow,
+	pre {
+	-webkit-overflow-scrolling: touch;
 	}
 }
 
@@ -660,5 +815,42 @@ img[src*="share-buttons"] {
 	.newsfoot-footnote-popover-inner {
 		background: var(--bg-secondary);
 		color: var(--text-primary);
+	}
+
+	/* Dark mode scrollbar */
+	pre::-webkit-scrollbar-thumb,
+	.nnw-overflow::-webkit-scrollbar-thumb {
+		background: var(--border-color);
+	}
+
+	pre::-webkit-scrollbar-thumb:hover,
+	.nnw-overflow::-webkit-scrollbar-thumb:hover {
+		background: var(--text-tertiary);
+	}
+}
+
+/* ============================================
+   Print Styles
+   ============================================ */
+
+@media print {
+	body {
+		background: white;
+		color: black;
+	}
+
+	.articleBody a {
+		color: inherit;
+		text-decoration: underline;
+	}
+
+	code, pre {
+		border: 1px solid #ddd;
+		background: #f5f5f5;
+	}
+
+	blockquote {
+		border-left-color: #ddd;
+		background: #f5f5f5;
 	}
 }
