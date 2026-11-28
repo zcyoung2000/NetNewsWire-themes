@@ -1,36 +1,24 @@
-# NetNewsWire-themes
-Themes I've created for the NNW MacOS app. Optimised for readability with a focus on typography and whitespace. 
+# system-ui for NetNewsWire
 
-Full-width images, large headers, clean layouts.  
-<br><br>
+A clean, modern reader theme for NetNewsWire (macOS & iOS), combining Apple native typography with a GitHub-inspired light/dark palette.
 
-## Manu
+## Highlights
 
-Inspired by Manuel's [website](https://manuelmoreale.com/), features a dignified serif, subtle box-shadows and highlighted links.
+- **Light & Dark Mode**: GitHub-inspired color system with native `color-scheme: light dark` support and WCAG AA contrast.
+- **Typography**: System UI sans-serif (`-apple-system`, SF Pro, PingFang SC) with `text-autospace`, `text-wrap: pretty`, and proportional line length scaling with NetNewsWire text size preferences (macOS) and Dynamic Type (iOS).
+- **Rich Article Elements**: Styled code blocks, responsive tables, blockquotes, `<details>`/`<summary>`, `<kbd>`, `<mark>`, definition lists, audio/video enclosures, and Newsfoot footnote popovers.
+- **Clean Layout**: Minimal header with feed name, author, publish date link, and auto-hidden external link row.
 
-<img src=/images/manu-light.png width="40%"> <img src=/images/manu-dark.png width="41%">
+## Preview
 
-<br><br>
+<img src="images/system-ui-light.png" width="48%"> <img src="images/system-ui-dark.png" width="48%">
 
+## Installation (macOS)
 
-## system-ui
+Run the install script from the repository root:
 
-Modern MacOS feel. SF Pro, blue links and slick font weights.
+```bash
+./install-theme.sh
+```
 
-<img src=/images/system-ui-lght.png width="40%"> <img src=/images/system-ui-dark.png width="40%">
-
-<br><br>
-
-## Royal
-
-System serif (New York), red underlines and justified text.
-
-<img src=/images/royal-light.png width="40%" style="margin-right: 40px"> <img src=/images/royal-dark.png width="40%">
-
-<br><br>
-
-## Slab
-
-Monochrome sections. Avenir and thick outlines.
-
-<img src=/images/slab-light.png width="40%" style="margin-right: 40px"> <img src=/images/slab-dark.png width="40%">
+Or double-click `system-ui/system-ui.nnwtheme` to install it directly in NetNewsWire.
