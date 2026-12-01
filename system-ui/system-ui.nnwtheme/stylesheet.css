@@ -32,7 +32,7 @@
 	/* Typography & Layout */
 	--font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
 	--font-mono: ui-monospace, "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
-	--line-length: 38;
+	--line-length: 45;
 	--article-text-size: 1.0625rem;
 
 	/* Spacing */
@@ -226,7 +226,8 @@ body {
 
 .articleBody p {
 	margin: var(--spacing-md) 0;
-	text-wrap: pretty;
+	/* Avoid stretched CJK spacing with justified pretty wrapping in WebKit. */
+	text-wrap: wrap;
 }
 
 .articleBody > :first-child {
