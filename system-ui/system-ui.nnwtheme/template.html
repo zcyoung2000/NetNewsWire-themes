@@ -32,20 +32,248 @@ enclosures: Audio and video players and images from the article's enclosures.
 
 -->
 
-<header class="feedHeader">
-	<div class="articleTitle">
-		<h1>[[title]]</h1>
-	</div>
-	<div class="articleMeta">
-		<div class="feedLink">[[feed_link_title]]</div>
-		<div class="byline">[[byline]]</div>
-		<div class="[[dateline_style]]"><a href="[[preferred_link]]">[[datetime_medium]]</a></div>
-	</div>
-	<div class="externalLink">[[external_link_label]] <a href="[[external_link]]">[[external_link_stripped]]</a></div>
-</header>
+<div class="articleShell [[text_size_class]]">
+	<header class="feedHeader">
+		<h1 class="articleTitle">[[title]]</h1>
+		<div class="articleMeta">
+			<div class="feedLink">[[feed_link_title]]</div>
+			<div class="byline">[[byline]]</div>
+			<div class="[[dateline_style]]"><a href="[[preferred_link]]">[[datetime_medium]]</a></div>
+		</div>
+		<div class="externalLink">[[external_link_label]] <a href="[[external_link]]">[[external_link_stripped]]</a></div>
+	</header>
 
-<article>
-	[[primary_media]]
-	<div id="bodyContainer" class="articleBody [[text_size_class]]">[[body]]</div>
-	[[enclosures]]
-</article>
+	<article>
+		[[primary_media]]
+		<div id="bodyContainer" class="articleBody [[text_size_class]]" data-feed-url="[[feed_link]]">[[body]]</div>
+		[[enclosures]]
+	</article>
+</div>
+<script>
+(() => {
+	// 1. Hide empty external link row without CSS :has()
+	const ext = document.getElementsByClassName("externalLink")[0];
+	if (ext) {
+		const extLink = ext.getElementsByTagName("a")[0];
+		if (!extLink || !extLink.getAttribute("href")) {
+			ext.hidden = true;
+		}
+	}
+
+	const body = document.getElementById("bodyContainer");
+	if (!body) return;
+
+	// 2. China Digital Times (Chinese): remove first body image before network fetch/layout
+	const feedUrl = body.getAttribute("data-feed-url") || "";
+	if (/^https?:\/\/chinadigitaltimes\.net\/chinese(?:\/|$)/i.test(feedUrl)) {
+		const firstImg = body.getElementsByTagName("img")[0];
+		if (firstImg) {
+			const parent = firstImg.parentElement;
+			if (parent && parent.tagName === "PICTURE") {
+				parent.remove();
+			} else {
+				firstImg.remove();
+			}
+		}
+	}
+
+	// 3. Classify paragraphs needing start alignment (replaces expensive CSS p:has(...))
+	const startTags = { BR: 1, CODE: 1, KBD: 1, SAMP: 1, IMG: 1, PICTURE: 1, VIDEO: 1, IFRAME: 1 };
+	const paragraphs = body.getElementsByTagName("p");
+	for (let i = 0, len = paragraphs.length; i < len; i++) {
+		const p = paragraphs[i];
+		for (let c = p.firstElementChild; c; c = c.nextElementSibling) {
+			const tag = c.tagName;
+			if (startTags[tag]) {
+				if (tag === "IMG" && c.classList.contains("wp-smiley")) continue;
+				p.classList.add("nnw-start");
+				break;
+			}
+			if (tag === "A") {
+				const href = c.getAttribute("href");
+				if (
+					href !== null &&
+					!c.classList.contains("footnote") &&
+					c.getAttribute("role") !== "doc-noteref" &&
+					!href.startsWith("#") &&
+					!c.id.startsWith("footnote-anchor-")
+				) {
+					p.classList.add("nnw-start");
+					break;
+				}
+			}
+		}
+	}
+
+	// 4. Optimize image loading/decoding, aspect-ratio scaling, and image-only links
+	const skipScaleRe = /\b(?:wp-smiley|emoji|twemoji|twitterAvatar|feedIcon)\b/;
+	const numAttrRe = /^\d+(?:\.\d+)?$/;
+	const scaleImg = (img, w, h) => {
+		if (!w || !h || h < 240) return;
+		const r = w / h;
+		if (r >= 1.25) {
+			if (img.classList.contains("nnw-img-square") || img.classList.contains("nnw-img-portrait") || img.classList.contains("nnw-img-tall")) {
+				img.classList.remove("nnw-img-square", "nnw-img-portrait", "nnw-img-tall");
+				img.style.removeProperty("--img-w");
+				img.style.removeProperty("--img-ar");
+			}
+			return;
+		}
+		if (img.className && skipScaleRe.test(img.className)) return;
+		if (img.closest("table")) return;
+		if (r >= 1) {
+			const pct = (85 + ((r - 1) / 0.25) * 15).toFixed(1) + "%";
+			img.classList.remove("nnw-img-portrait", "nnw-img-tall");
+			img.classList.add("nnw-img-square");
+			img.style.setProperty("--img-w", pct);
+			img.style.removeProperty("--img-ar");
+		} else if (r >= 0.45) {
+			const pct = Math.max(50, 85 * Math.pow(r, 0.65)).toFixed(1) + "%";
+			img.classList.remove("nnw-img-square", "nnw-img-tall");
+			img.classList.add("nnw-img-portrait");
+			img.style.setProperty("--img-w", pct);
+			img.style.setProperty("--img-ar", r.toFixed(4));
+		} else {
+			img.classList.remove("nnw-img-square", "nnw-img-portrait");
+			img.classList.add("nnw-img-tall");
+			img.style.removeProperty("--img-w");
+			img.style.removeProperty("--img-ar");
+		}
+	};
+	const initImgScale = (img) => {
+		if (img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+			scaleImg(img, img.naturalWidth, img.naturalHeight);
+			return;
+		}
+		const awStr = img.getAttribute("width");
+		const ahStr = img.getAttribute("height");
+		if (awStr && ahStr && numAttrRe.test(awStr) && numAttrRe.test(ahStr)) {
+			scaleImg(img, parseFloat(awStr), parseFloat(ahStr));
+		}
+	};
+
+	const bodyImgs = body.getElementsByTagName("img");
+	for (let i = 0, len = bodyImgs.length; i < len; i++) {
+		const img = bodyImgs[i];
+		img.decoding = "async";
+		if (i < 2) {
+			img.fetchPriority = "high";
+		} else {
+			if (!img.hasAttribute("loading")) img.loading = "lazy";
+			img.fetchPriority = "low";
+		}
+		initImgScale(img);
+		const p1 = img.parentElement;
+		if (p1) {
+			if (p1.tagName === "A" && p1.firstElementChild === p1.lastElementChild) {
+				p1.classList.add("nnw-img-link");
+			} else if (p1.tagName === "PICTURE") {
+				const p2 = p1.parentElement;
+				if (p2 && p2.tagName === "A" && p2.firstElementChild === p2.lastElementChild) {
+					p2.classList.add("nnw-img-link");
+				}
+			}
+		}
+	}
+
+	// Optimize primary media, enclosures, iframes, and audio/video preload (O(1) sibling/tag lookups)
+	const primary = body.previousElementSibling;
+	if (primary) {
+		const imgs = primary.getElementsByTagName("img");
+		for (let i = 0, len = imgs.length; i < len; i++) {
+			imgs[i].decoding = "async";
+			imgs[i].fetchPriority = "high";
+			initImgScale(imgs[i]);
+		}
+	}
+	const enclosures = body.nextElementSibling;
+	if (enclosures) {
+		const imgs = enclosures.getElementsByTagName("img");
+		for (let i = 0, len = imgs.length; i < len; i++) {
+			imgs[i].decoding = "async";
+			if (!imgs[i].hasAttribute("loading")) imgs[i].loading = "lazy";
+			imgs[i].fetchPriority = "low";
+			initImgScale(imgs[i]);
+		}
+	}
+	const article = body.parentElement;
+	if (article) {
+		// Single capturing load listener handles images without HTML width/height attributes
+		article.addEventListener("load", (e) => {
+			const target = e.target;
+			if (target && target.tagName === "IMG" && target.naturalWidth > 0 && target.naturalHeight > 0) {
+				scaleImg(target, target.naturalWidth, target.naturalHeight);
+			}
+		}, true);
+		const iframes = article.getElementsByTagName("iframe");
+		for (let i = 0, len = iframes.length; i < len; i++) {
+			if (!iframes[i].hasAttribute("loading")) iframes[i].loading = "lazy";
+		}
+		const videos = article.getElementsByTagName("video");
+		for (let i = 0, len = videos.length; i < len; i++) {
+			const preload = videos[i].getAttribute("preload");
+			if (!preload || preload === "auto") videos[i].setAttribute("preload", "metadata");
+		}
+		const audios = article.getElementsByTagName("audio");
+		for (let i = 0, len = audios.length; i < len; i++) {
+			const preload = audios[i].getAttribute("preload");
+			if (!preload || preload === "auto") audios[i].setAttribute("preload", "metadata");
+		}
+	}
+
+	// 5. Defer offscreen layout/paint via content-visibility: auto on long articles.
+	// Unwrap single-child feed wrappers (e.g. .entry-content) so block-level skipping works.
+	let container = body;
+	while (
+		container.children.length === 1 &&
+		/^(?:DIV|SECTION|ARTICLE|MAIN)$/.test(container.firstElementChild.tagName)
+	) {
+		container = container.firstElementChild;
+	}
+
+	const blocks = container.children;
+	const blockCount = blocks.length;
+	if (blockCount > 12) {
+		const excluded = new Set();
+		const iframes = container.getElementsByTagName("iframe");
+		for (let i = 0, len = iframes.length; i < len; i++) {
+			let node = iframes[i];
+			while (node && node.parentElement !== container) node = node.parentElement;
+			if (node) excluded.add(node);
+		}
+		const cvTags = {
+			P: 1, PRE: 1, BLOCKQUOTE: 1, FIGURE: 1, UL: 1, OL: 1,
+			DL: 1, DETAILS: 1, DIV: 1, SECTION: 1,
+			H1: 1, H2: 1, H3: 1, H4: 1, H5: 1, H6: 1, HR: 1
+		};
+		for (let i = 8; i < blockCount; i++) {
+			const el = blocks[i];
+			if (cvTags[el.tagName] && !excluded.has(el)) {
+				el.classList.add("nnw-cv");
+			}
+		}
+
+		// Lift paint containment on a block right before Newsfoot opens a footnote popover inside it
+		body.addEventListener("click", (e) => {
+			const target = e.target;
+			if (!(target instanceof Element)) return;
+			const fn = target.closest("a.footnote, a[id^='footnote-anchor-']");
+			if (!fn) return;
+			const cv = fn.closest(".nnw-cv");
+			if (cv) cv.classList.remove("nnw-cv");
+		}, true);
+
+		// Defer content-visibility on wrapped tables until after main.js wrapTables() finishes
+		// so main.js getComputedStyle(table) never forces full-document layout.
+		document.addEventListener("DOMContentLoaded", () => {
+			const overflows = container.getElementsByClassName("nnw-overflow");
+			for (let i = 0, len = overflows.length; i < len; i++) {
+				const ov = overflows[i];
+				if (ov.parentElement === container) {
+					ov.classList.add("nnw-cv");
+				}
+			}
+		}, { once: true });
+	}
+})();
+</script>
